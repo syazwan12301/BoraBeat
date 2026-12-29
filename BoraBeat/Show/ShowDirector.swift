@@ -1,0 +1,99 @@
+import Combine
+import Foundation
+
+enum Source: String, CaseIterable, Identifiable {
+    case songs, mic
+    var id: String { rawValue }
+    var label: String { self == .songs ? "Lagu" : "Mic" }
+}
+
+final class ShowSettings: ObservableObject {
+    @Published var mode: ShowMode { didSet { store.set(mode.rawValue, forKey: "mode") } }
+    @Published var palette: Palette { didSet { store.set(palette.rawValue, forKey: "palette") } }
+    @Published var custom: RGB {
+        didSet { if let d = try? JSONEncoder().encode(custom) { store.set(d, forKey: "custom") } }
+    }
+    @Published var brightness: Double { didSet { store.set(brightness, forKey: "brightness") } }
+    /// Milisaat. Positif = lampu lebih awal.
+    @Published var offset: Double { didSet { store.set(offset, forKey: "offset") } }
+
+    private let store: UserDefaults
+
+    init() {
+        let store = UserDefaults.standard
+        self.store = store
+        mode = ShowMode(rawValue: store.string(forKey: "mode") ?? "") ?? .concert
+        palette = Palette(rawValue: store.string(forKey: "palette") ?? "") ?? .purple
+        if let d = store.data(forKey: "custom"), let c = try? JSONDecoder().decode(RGB.self, from: d) {
+            custom = c
+        } else {
+            custom = .purple
+        }
+        brightness = store.object(forKey: "brightness") as? Double ?? 1
+        offset = store.double(forKey: "offset")
+    }
+
+    var colors: [RGB] { palette.colors(custom: custom) }
+}
+
+/// Warna skrin sahaja; diasingkan supaya 30 fps tak lukis semula seluruh app.
+final class Glow: ObservableObject {
+    @Published var color: RGB = .purple
+}
+
+/// Jantung app: 30 kali sesaat, tukar lagu -> warna -> lightstick.
+final class ShowDirector: ObservableObject {
+    let stick = LightStick()
+    let player = MusicPlayer()
+    let mic = MicListener()
+    let settings = ShowSettings()
+    let glow = Glow()
+
+    @Published var source: Source = .songs {
+        didSet {
+            guard source != oldValue else { return }
+            if source == .songs {
+                mic.stop()
+            } else {
+                player.pause()
+            }
+        }
+    }
+
+    private var timer: DispatchSourceTimer?
+    /// Masa purata warna sampai ke lampu melalui Bluetooth.
+    private let radioDelay = 0.05
+
+    init() {
+        let t = DispatchSource.makeTimerSource(queue: .main)
+        t.schedule(deadline: .now(), repeating: .milliseconds(33), leeway: .milliseconds(3))
+        t.setEventHandler { [weak self] in self?.tick() }
+        t.resume()
+        timer = t
+    }
+
+    deinit { timer?.cancel() }
+
+    private func tick() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let colors = settings.colors
+        let color: RGB
+        if source == .mic && mic.isOn {
+            color = ShowEngine.color(mode: settings.mode, colors: colors, input: mic.input(now: now))
+        } else if source == .songs && player.isPlaying, let timeline = player.timeline {
+            let t = player.audibleTime + radioDelay + settings.offset / 1000
+            color = ShowEngine.color(mode: settings.mode, colors: colors, input: timeline.input(at: t))
+        } else {
+            color = ShowEngine.resting(colors[0], time: now)
+        }
+        glow.color = color
+        stick.show(ledColor(color))
+    }
+
+    /// Mata nampak LED 30% macam dah terang, jadi gelapkan bahagian bawah sikit.
+    private func ledColor(_ c: RGB) -> RGB {
+        let peak = max(c.r, c.g, c.b)
+        guard peak > 0 else { return .black }
+        return c.scaled(pow(peak, 0.7) * settings.brightness)
+    }
+}

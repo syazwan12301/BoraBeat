@@ -1,0 +1,39 @@
+# BoraBeat
+
+App iPhone (iOS 17+) yang main lagu dan sync warna ARMY Bomb ikut beat. App peminat, bukan rasmi.
+
+## Pasang
+
+**Ada Mac:** buka `BoraBeat.xcodeproj` dalam Xcode 16 atau lebih baru, pilih Team sendiri di Signing & Capabilities, sambung iPhone, tekan Run.
+
+**Takde Mac:** upload folder ni ke satu repo GitHub. Tab Actions akan build `BoraBeat.ipa` (tanpa signature). Download, lepas tu install guna Sideloadly atau AltStore dengan Apple ID sendiri.
+
+Dengan Apple ID percuma, app tamat tempoh selepas 7 hari dan kena install semula.
+
+## Guna
+
+1. Tutup app rasmi. Tukar lightstick ke mod Bluetooth (kelip biru).
+2. Buka BoraBeat, tekan **Connect**.
+3. Pilih sumber:
+   - **Lagu**: tekan Tambah lagu dan pilih fail sendiri (mp3, m4a, wav, flac). Beat dicari sekali, jadi sync paling tepat.
+   - **Mic**: tekan Mula dengar, lepas tu main lagu di Spotify, Apple Music atau YouTube ikut speaker.
+4. Buka **Lampu** untuk gaya, warna, terang dan laras sync.
+
+Kalau lampu masih kelip biru lepas connect (Ver.4), buka Lampu dan tekan **Masih kelip biru?** sekali.
+
+## Lightstick yang disokong
+
+| Versi | Nama Bluetooth |
+| --- | --- |
+| Ver.4 | `BTS_V4 LS`, `BBOMB-…` |
+| Ver.3 / SE | `BTS LIGHTSTICK3`, `BTS LIGHTSTICK_SE`, `multiM` |
+
+Versi lebih lama belum disahkan.
+
+## Status
+
+Kod belum pernah di-compile dalam Xcode atau dicuba dengan lightstick sebenar. Logik beat diuji dengan lagu buatan pada 75 hingga 174 BPM.
+
+## Kredit
+
+Nota protokol Bluetooth: [jjanisheck/army-light](https://github.com/jjanisheck/army-light) (Unlicense, termasuk templat projek Xcode) dan [KarlaMedina97/lightstick-bts-concert-sync](https://github.com/KarlaMedina97/lightstick-bts-concert-sync) (MIT).
