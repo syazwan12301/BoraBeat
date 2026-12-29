@@ -11,12 +11,50 @@ struct SetlistSong: Codable, Equatable {
     var cues: [[Double]]?
     /// Dinaikkan bila lirik yang disimpan sebelum ni mungkin versi salah.
     var lyricsRevision: Int?
+    var light: SongLight?
 
     func section(at time: Double) -> (index: Int, mood: Mood) {
         guard let cues = cues, let i = cues.lastIndex(where: { $0.count == 2 && $0[0] <= max(0, time) }) else {
             return (0, .verse)
         }
         return (i, Mood(rawValue: Int(cues[i][1])) ?? .verse)
+    }
+}
+
+/// Set lampu untuk satu lagu.
+struct SongLight: Codable, Equatable {
+    enum Style: String, Codable {
+        /// Pukulan kuat, warna kekal lama.
+        case hit
+        /// Pukulan dengan warna bersilang masa chorus.
+        case cross
+        /// Degup jantung: dua pukulan rapat, lepas tu rehat.
+        case heart
+        /// Ombak licin tanpa pukulan.
+        case wave
+
+        var label: String {
+            switch self {
+            case .hit: return "Pukul"
+            case .cross: return "Silang"
+            case .heart: return "Jantung"
+            case .wave: return "Ombak"
+            }
+        }
+    }
+
+    var colors: [[Double]]
+    var style: Style
+    var source: String
+
+    var rgb: [RGB] { colors.filter { $0.count == 3 }.map { RGB($0[0], $0[1], $0[2]) } }
+
+    var sourceLabel: String {
+        switch source {
+        case "wiki": return "warna konsert (wiki peminat)"
+        case "review", "wiki+review": return "warna konsert (wiki / ulasan)"
+        default: return "warna pilihan app"
+        }
     }
 }
 
@@ -81,21 +119,34 @@ struct BeatGrid {
 
     /// Chorus: pukulan kuat, warna kerap. Verse: separuh kerap dan lembut.
     /// Tanpa vokal: naik turun perlahan macam ombak.
-    func input(at time: Double, section: Int, mood: Mood) -> ShowInput {
+    func input(at time: Double, section: Int, mood: Mood, style: SongLight.Style = .hit) -> ShowInput {
         let steps = ((time - anchor) / period).rounded(.down)
         let beat = max(0, index + Int(steps))
-        let stride = Mood.stride(mood, period: period)
+        // Ombak dan jantung perlu ruang, jadi guna rentak yang lebih jarang masa chorus.
+        let pace: Mood = mood == .chorus && (style == .wave || style == .heart) ? .verse : mood
+        let stride = Mood.stride(pace, period: period)
         let inStride = beat % stride
         let since = max(0, time - anchor - steps * period) + Double(inStride) * period
         let spacing = Double(stride) * period
         let hit = beat / stride
         let isStrong = hit % 2 == 0
-        // Warna kekal 4 pukulan, dan bertukar bila masuk bahagian baru.
-        let color = section + hit / 4
+        // Warna kekal 4 pukulan (2 untuk silang masa chorus), dan bertukar bila masuk bahagian baru.
+        let color = section + hit / (style == .cross && mood == .chorus ? 2 : 4)
+        let wave = 0.5 - 0.5 * cos(2 * .pi * since / spacing)
+        if style == .wave && mood != .calm {
+            return ShowInput(time: time, level: mood == .chorus ? 0.7 : 0.5, bass: 1,
+                             energy: 0.5, colorIndex: color, swell: wave * (mood == .chorus ? 1 : 0.5))
+        }
+        if style == .heart && mood != .calm {
+            let isSecond = since > 0.25 * spacing
+            let force = mood == .chorus ? 1.0 : 0.6
+            return ShowInput(time: time, level: mood == .chorus ? 0.6 : 0.4, bass: 1, energy: 0.5, colorIndex: color,
+                             sinceBeat: isSecond ? since - 0.25 * spacing : since, spacing: spacing * 0.6,
+                             strength: isSecond ? force * 0.6 : force)
+        }
         switch mood {
         case .calm:
-            let swell = 0.5 - 0.5 * cos(2 * .pi * since / spacing)
-            return ShowInput(time: time, level: 0.3 + 0.6 * swell, energy: 0.2, colorIndex: color,
+            return ShowInput(time: time, level: 0.3 + 0.6 * wave, energy: 0.2, colorIndex: color,
                              sinceBeat: since, spacing: spacing, strength: 0)
         case .verse:
             return ShowInput(time: time, level: 0.5, bass: 0.6, energy: 0.5, colorIndex: color,
@@ -126,6 +177,7 @@ final class BeatShow: ObservableObject {
     private var grid = BeatGrid(bpm: 120, anchor: 0)
     private var start: Double = 0
     private var taps: [Double] = []
+    private var lightCache: (file: Song, light: SongLight?)?
     private let store = UserDefaults.standard
     private let analysis = DispatchQueue(label: "borabeat.setlist", qos: .userInitiated)
 
@@ -222,7 +274,15 @@ final class BeatShow: ObservableObject {
 
     // MARK: Light loop
 
-    func input(at time: Double) -> ShowInput? {
+    /// Set lampu untuk fail dalam tab Lagu, kalau lagu tu ada dalam setlist.
+    func light(for file: Song) -> SongLight? {
+        if let known = lightCache, known.file == file { return known.light }
+        let light = setlist.slots.lazy.flatMap { $0.songs }.first { BeatShow.matches($0, file) }?.light
+        lightCache = (file, light)
+        return light
+    }
+
+    func input(at time: Double, style: SongLight.Style) -> ShowInput? {
         guard isPlaying else { return nil }
         let section = song?.section(at: time - start) ?? (index: 0, mood: Mood.verse)
         if usesWaveform, let timeline = timeline {
@@ -230,11 +290,11 @@ final class BeatShow: ObservableObject {
             // Konsert selalunya lebih panjang dari fail: lepas habis, sambung ikut BPM.
             if let last = timeline.beats.last, t > last + 1 {
                 return BeatGrid(bpm: bpm, anchor: start + last)
-                    .input(at: time, section: section.index, mood: section.mood)
+                    .input(at: time, section: section.index, mood: section.mood, style: style)
             }
             return timeline.input(at: t)
         }
-        return grid.input(at: time, section: section.index, mood: section.mood)
+        return grid.input(at: time, section: section.index, mood: section.mood, style: style)
     }
 
     /// Cari fail lagu yang sama dan ambil waveform sebenar.

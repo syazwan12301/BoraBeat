@@ -1,6 +1,6 @@
 {
  "name": "BTS WORLD TOUR ARIRANG",
- "source": "BPM dan tempoh: songbpm.com (versi studio; IDOL dan Mikrokosmos dilaraskan). cues [saat, tahap] dikira dari masa baris lirik di lrclib.net: 0 tanpa vokal, 1 verse, 2 chorus (baris berulang). Tiada teks lirik.",
+ "source": "BPM dan tempoh: songbpm.com (versi studio; IDOL dan Mikrokosmos dilaraskan). cues [saat, tahap] dikira dari masa baris lirik di lrclib.net: 0 tanpa vokal, 1 verse, 2 chorus (baris berulang). Tiada teks lirik. light.colors: source wiki = jadual warna di bts.fandom.com/wiki/BTS_WORLD_TOUR_'ARIRANG' (dibaca melalui petikan carian); review = ulasan konsert Baltimore di clutchpoints.com; app = pilihan BoraBeat. light.style semuanya pilihan BoraBeat.",
  "slots": [
   {
    "number": 1,
@@ -19,7 +19,16 @@
       [121, 2],
       [133, 1],
       [151, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0, 0],
+       [1, 0.72, 0],
+       [1, 1, 1]
+      ],
+      "style": "cross",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -39,7 +48,15 @@
       [93, 2],
       [140, 1],
       [162, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0, 1, 0.15],
+       [1, 0.72, 0]
+      ],
+      "style": "cross",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -64,7 +81,15 @@
       [172, 2],
       [186, 1]
      ],
-     "lyricsRevision": 2
+     "lyricsRevision": 2,
+     "light": {
+      "colors": [
+       [0, 0.15, 1],
+       [0.1, 0.65, 1]
+      ],
+      "style": "cross",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -84,7 +109,14 @@
       [56, 2],
       [94, 1],
       [124, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0.15, 0.5]
+      ],
+      "style": "heart",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -105,7 +137,14 @@
       [105, 1],
       [133, 2],
       [158, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0, 0]
+      ],
+      "style": "heart",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -125,7 +164,15 @@
       [122, 1],
       [170, 2],
       [235, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1],
+       [1, 1, 1]
+      ],
+      "style": "heart",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -146,7 +193,14 @@
       [96, 2],
       [115, 1],
       [135, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0, 0.15, 1]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -167,7 +221,14 @@
       [153, 0],
       [171, 1],
       [220, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 1, 1]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -187,7 +248,14 @@
       [73, 2],
       [104, 1],
       [126, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0, 0.15, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -207,7 +275,14 @@
       [88, 1],
       [128, 2],
       [164, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0.72, 0]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -227,7 +302,16 @@
       [139, 2],
       [172, 1],
       [195, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0, 0.15, 1],
+       [1, 0, 0],
+       [0.55, 0, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -246,7 +330,16 @@
       [113, 1],
       [141, 2],
       [181, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0, 1, 0.15],
+       [1, 0, 0],
+       [1, 0.55, 0]
+      ],
+      "style": "hit",
+      "source": "wiki+review"
+     }
     }
    ]
   },
@@ -268,7 +361,16 @@
       [143, 0],
       [156, 2],
       [173, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0, 0],
+       [1, 0.72, 0],
+       [1, 1, 1]
+      ],
+      "style": "cross",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -295,7 +397,16 @@
       [161, 0],
       [180, 2],
       [190, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0, 0],
+       [1, 0.3, 0],
+       [1, 0.72, 0]
+      ],
+      "style": "cross",
+      "source": "app"
+     }
     }
    ]
   },
@@ -316,7 +427,15 @@
       [145, 1],
       [174, 2],
       [184, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0, 0.15, 1],
+       [1, 1, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -338,7 +457,17 @@
       [182, 2],
       [217, 0]
      ],
-     "lyricsRevision": 2
+     "lyricsRevision": 2,
+     "light": {
+      "colors": [
+       [1, 0, 0],
+       [0, 0.15, 1],
+       [1, 0.72, 0],
+       [1, 1, 1]
+      ],
+      "style": "cross",
+      "source": "app"
+     }
     }
    ]
   },
@@ -358,7 +487,14 @@
       [88, 1],
       [109, 2],
       [152, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "wave",
+      "source": "review"
+     }
     }
    ]
   },
@@ -379,7 +515,15 @@
       [105, 1],
       [130, 2],
       [140, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0.72, 0],
+       [1, 0.55, 0]
+      ],
+      "style": "hit",
+      "source": "app"
+     }
     }
    ]
   },
@@ -399,7 +543,16 @@
       [78, 2],
       [122, 1],
       [145, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0.15, 0.5],
+       [0.1, 0.65, 1],
+       [0.55, 0, 1]
+      ],
+      "style": "cross",
+      "source": "app"
+     }
     }
    ]
   },
@@ -424,7 +577,14 @@
       [221, 2],
       [230, 1],
       [250, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     },
     {
      "title": "Mikrokosmos",
@@ -440,7 +600,14 @@
       [88, 1],
       [123, 2],
       [156, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     },
     {
      "title": "I Need U",
@@ -456,7 +623,14 @@
       [145, 1],
       [169, 2],
       [197, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "heart",
+      "source": "wiki"
+     }
     },
     {
      "title": "Save Me",
@@ -471,7 +645,14 @@
       [125, 2],
       [157, 1],
       [182, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     },
     {
      "title": "Blood, Sweat & Tears",
@@ -490,7 +671,14 @@
       [131, 2],
       [167, 1],
       [196, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     },
     {
      "title": "Dope",
@@ -508,7 +696,14 @@
       [117, 1],
       [150, 2],
       [195, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "cross",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -533,7 +728,14 @@
       [221, 2],
       [230, 1],
       [250, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     },
     {
      "title": "Mikrokosmos",
@@ -549,7 +751,14 @@
       [88, 1],
       [123, 2],
       [156, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "wave",
+      "source": "wiki"
+     }
     },
     {
      "title": "I Need U",
@@ -565,7 +774,14 @@
       [145, 1],
       [169, 2],
       [197, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "heart",
+      "source": "wiki"
+     }
     },
     {
      "title": "Save Me",
@@ -580,7 +796,14 @@
       [125, 2],
       [157, 1],
       [182, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     },
     {
      "title": "Blood, Sweat & Tears",
@@ -599,7 +822,14 @@
       [131, 2],
       [167, 1],
       [196, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "hit",
+      "source": "wiki"
+     }
     },
     {
      "title": "Dope",
@@ -617,7 +847,14 @@
       [117, 1],
       [150, 2],
       [195, 1]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1]
+      ],
+      "style": "cross",
+      "source": "wiki"
+     }
     }
    ]
   },
@@ -636,7 +873,15 @@
       [44, 2],
       [86, 1],
       [101, 2]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [0.55, 0, 1],
+       [1, 1, 1]
+      ],
+      "style": "wave",
+      "source": "app"
+     }
     }
    ]
   },
@@ -659,7 +904,15 @@
       [187, 1],
       [208, 2],
       [220, 0]
-     ]
+     ],
+     "light": {
+      "colors": [
+       [1, 0.3, 0],
+       [1, 0.55, 0]
+      ],
+      "style": "wave",
+      "source": "app"
+     }
     }
    ]
   }

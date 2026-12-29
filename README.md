@@ -33,6 +33,8 @@ Ver.4 dan Ver.3 / SE boleh dicampur. App tak hadkan bilangan, tapi iPhone sendir
 
 `BoraBeat/Show/ArirangSetlist.json` simpan BPM dan tempoh setiap lagu, dari [songbpm.com](https://songbpm.com/@bts) (versi studio). `cues` tandakan bahagian tanpa vokal, verse dan chorus, dikira dari masa baris lirik di [lrclib.net](https://lrclib.net); lampu berdegup kuat masa chorus, separuh kerap masa verse, dan berombak perlahan masa tiada vokal. Ini bukan data lightstick rasmi dan bukan waveform; versi konsert boleh lain tempo, sebab tu ada butang ketuk.
 
+Setiap lagu ada set lampu sendiri (`light`). Medan `source` tunjuk asal warna: `wiki` = jadual warna konsert di [BTS Wiki](https://bts.fandom.com/wiki/BTS_WORLD_TOUR_'ARIRANG'), `review` = [ulasan konsert Baltimore](https://clutchpoints.com/entertainment/bts-arirang-world-tour-2026-baltimore-show-review), `app` = pilihan sendiri. Rentak (`style`) semuanya pilihan app. Data dari Bora Waves tak digunakan kerana terma laman tu melarangnya.
+
 Kalau fail lagu yang sama ada dalam tab **Lagu**, app guna waveform sebenar dari fail tu (kuat bunyi, bass, beat).
 
 ## Lightstick yang disokong

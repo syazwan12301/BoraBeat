@@ -20,6 +20,8 @@ final class ShowSettings: ObservableObject {
         didSet { if let d = try? JSONEncoder().encode(custom) { store.set(d, forKey: "custom") } }
     }
     @Published var brightness: Double { didSet { store.set(brightness, forKey: "brightness") } }
+    /// Guna warna dan rentak khas untuk lagu yang ada dalam setlist.
+    @Published var usesSongLight: Bool { didSet { store.set(usesSongLight, forKey: "songLight") } }
     /// Benar masa jari pegang slider Terang: tunjuk warna penuh yang tetap, bukan show.
     @Published var isAdjustingBrightness = false
     static let brightnessRange = 0.2...1.0
@@ -41,6 +43,7 @@ final class ShowSettings: ObservableObject {
         let saved = store.object(forKey: "brightness") as? Double ?? 1
         brightness = min(1, max(ShowSettings.brightnessRange.lowerBound, saved))
         offset = store.double(forKey: "offset")
+        usesSongLight = store.object(forKey: "songLight") as? Bool ?? true
     }
 
     var colors: [RGB] { palette.colors(custom: custom) }
@@ -86,17 +89,21 @@ final class ShowDirector: ObservableObject {
 
     private func tick() {
         let now = ProcessInfo.processInfo.systemUptime
-        let colors = settings.colors
+        let light = songLight
+        let set = light?.rgb ?? []
+        let colors = set.isEmpty ? settings.colors : set
+        let mode = set.isEmpty ? settings.mode : .concert
         let color: RGB
         if settings.isAdjustingBrightness {
             color = colors[0]
         } else if source == .mic && mic.isOn {
-            color = ShowEngine.color(mode: settings.mode, colors: colors, input: mic.input(now: now))
+            color = ShowEngine.color(mode: mode, colors: colors, input: mic.input(now: now))
         } else if source == .songs && player.isPlaying, let timeline = player.timeline {
             let t = player.audibleTime + radioDelay + settings.offset / 1000
-            color = ShowEngine.color(mode: settings.mode, colors: colors, input: timeline.input(at: t))
-        } else if source == .setlist, let input = beats.input(at: now + radioDelay + settings.offset / 1000) {
-            color = ShowEngine.color(mode: settings.mode, colors: colors, input: input)
+            color = ShowEngine.color(mode: mode, colors: colors, input: timeline.input(at: t))
+        } else if source == .setlist,
+                  let input = beats.input(at: now + radioDelay + settings.offset / 1000, style: light?.style ?? .hit) {
+            color = ShowEngine.color(mode: mode, colors: colors, input: input)
         } else {
             color = ShowEngine.resting(colors[0], time: now)
         }
@@ -104,6 +111,15 @@ final class ShowDirector: ObservableObject {
         let visible = color.scaled(settings.brightness)
         glow.color = visible
         hub.show(ledColor(visible))
+    }
+
+    private var songLight: SongLight? {
+        guard settings.usesSongLight else { return nil }
+        switch source {
+        case .setlist: return beats.song?.light
+        case .songs: return player.current.flatMap { beats.light(for: $0) }
+        case .mic: return nil
+        }
     }
 
     /// Mata nampak LED 30% macam dah terang, jadi gelapkan bahagian bawah sikit.

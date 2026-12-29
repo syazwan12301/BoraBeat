@@ -7,6 +7,11 @@ struct LightView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Toggle("Set lampu ikut lagu", isOn: $settings.usesSongLight)
+                } footer: {
+                    Text("Lagu dalam setlist guna warna dan rentak sendiri. Tutup kalau nak guna Gaya dan Warna di bawah untuk semua lagu.")
+                }
                 Section("Gaya") {
                     Picker("Gaya", selection: $settings.mode) {
                         ForEach(ShowMode.allCases) { Text($0.label).tag($0) }

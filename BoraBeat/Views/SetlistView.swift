@@ -55,6 +55,7 @@ struct SlotRow: View {
                         }
                     }
                     Spacer()
+                    LightDots(light: beats.song(in: slot).light)
                 }
                 .contentShape(Rectangle())
             }
@@ -73,14 +74,34 @@ struct SlotRow: View {
     }
 }
 
+struct LightDots: View {
+    let light: SongLight?
+
+    var body: some View {
+        HStack(spacing: -4) {
+            ForEach(Array((light?.rgb ?? []).enumerated()), id: \.offset) { item in
+                Circle().fill(item.element.color).frame(width: 14, height: 14)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct BeatTransport: View {
     @EnvironmentObject private var beats: BeatShow
+    @EnvironmentObject private var settings: ShowSettings
 
     var body: some View {
         VStack(spacing: 10) {
             VStack(spacing: 2) {
                 Text(beats.song?.title ?? "Setlist tak dapat dibaca").font(.headline).lineLimit(1)
                 Text(status).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            if settings.usesSongLight, let light = beats.song?.light {
+                HStack(spacing: 6) {
+                    LightDots(light: light)
+                    Text("\(light.style.label) · \(light.sourceLabel)").font(.caption).foregroundStyle(.secondary)
+                }
             }
             HStack(spacing: 10) {
                 Button { beats.skip(-1) } label: {
