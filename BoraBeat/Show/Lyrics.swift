@@ -127,10 +127,10 @@ final class LyricsStore: ObservableObject {
                 self.versions = hits
                 if keepingCurrent { return }
                 let wantsLatin = self.store.bool(forKey: "lyricsLatin")
-                // Tulisan pilihan hanya antara versi yang tempohnya padan, kalau tak masa lirik lari.
+                // Tulisan pilihan hanya antara versi yang tempoh dan masanya sepadan dengan versi terbaik.
+                let end = hits.first.map(LyricsStore.lastLine) ?? 0
                 let close = hits.filter { hit in
-                    abs((hit.duration ?? 0) - query.duration) <= 4
-                        && (LRC.parse(hit.syncedLyrics ?? "").last?.time ?? 0) <= query.duration + 5
+                    abs((hit.duration ?? 0) - query.duration) <= 4 && abs(LyricsStore.lastLine(hit) - end) <= 15
                 }
                 if let best = close.first(where: { $0.isHangul != wantsLatin }) ?? hits.first {
                     self.use(best)
@@ -183,6 +183,10 @@ final class LyricsStore: ObservableObject {
         return folder.appendingPathComponent(name + ".lrc")
     }
 
+    nonisolated private static func lastLine(_ hit: LyricsHit) -> Double {
+        LRC.parse(hit.syncedLyrics ?? "").last?.time ?? 0
+    }
+
     nonisolated private static func fetch(_ query: LyricsQuery) async throws -> [LyricsHit] {
         for title in query.titles {
             var url = URLComponents(string: "https://lrclib.net/api/search")!
@@ -208,11 +212,15 @@ final class LyricsStore: ObservableObject {
             return gap + (sameTitle ? 0 : 30) + (overruns ? 60 : 0)
         }
         var seen: Set<String> = []
-        return hits
-            .compactMap { hit -> (hit: LyricsHit, score: Double)? in
+        let timed = hits
+            .compactMap { hit -> (hit: LyricsHit, last: Double, score: Double)? in
                 guard let last = LRC.parse(hit.syncedLyrics ?? "").last else { return nil }
-                return (hit, distance(hit, last.time))
+                return (hit, last.time, distance(hit, last.time))
             }
+        // Versi yang habis jauh lebih awal dari versi lain = masa liriknya terlalu laju.
+        let end = timed.filter { $0.score < 30 }.map { $0.last }.max() ?? 0
+        return timed
+            .map { (hit: $0.hit, score: $0.score + ($0.last < end - 25 ? 60 : 0)) }
             .sorted { $0.score < $1.score }
             .map { $0.hit }
             .filter { seen.insert($0.syncedLyrics ?? "").inserted }

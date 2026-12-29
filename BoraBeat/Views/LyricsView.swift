@@ -187,7 +187,8 @@ struct LyricsView: View {
     private var query: LyricsQuery? {
         if source == .setlist {
             guard let song = beats.song else { return nil }
-            return LyricsQuery(key: "setlist-" + song.title, titles: [song.title] + (song.aliases ?? []),
+            return LyricsQuery(key: "setlist-" + song.title + (song.lyricsRevision.map { "-v\($0)" } ?? ""),
+                               titles: [song.title] + (song.aliases ?? []),
                                artist: "BTS", duration: song.duration)
         }
         guard let song = player.current else { return nil }

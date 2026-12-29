@@ -8,6 +8,9 @@ struct ShowInput {
     var energy: Double = 0
     var colorIndex: Int = 0
     var sinceBeat: Double = 10
+    /// Jarak ke pukulan seterusnya (saat) dan kuatnya. Pukulan jarang = lampu malap perlahan.
+    var spacing: Double = 0.55
+    var strength: Double = 1
 }
 
 enum ShowMode: String, CaseIterable, Identifiable {
@@ -58,7 +61,7 @@ enum Palette: String, CaseIterable, Identifiable {
 enum ShowEngine {
     static func color(mode: ShowMode, colors: [RGB], input x: ShowInput) -> RGB {
         guard let first = colors.first else { return .black }
-        let pulse = exp(-4.5 * max(0, x.sinceBeat))
+        let pulse = x.strength * exp(-2.5 * max(0, x.sinceBeat) / max(0.3, x.spacing))
         switch mode {
         case .concert:
             let base = colors[x.colorIndex % colors.count]

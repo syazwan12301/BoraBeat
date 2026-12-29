@@ -7,6 +7,33 @@ struct SetlistSong: Codable, Equatable {
     var bpm: Double
     var duration: Double
     var aliases: [String]?
+    /// [saat, tahap]: 0 tanpa vokal, 1 verse, 2 chorus.
+    var cues: [[Double]]?
+    /// Dinaikkan bila lirik yang disimpan sebelum ni mungkin versi salah.
+    var lyricsRevision: Int?
+
+    func section(at time: Double) -> (index: Int, mood: Mood) {
+        guard let cues = cues, let i = cues.lastIndex(where: { $0.count == 2 && $0[0] <= max(0, time) }) else {
+            return (0, .verse)
+        }
+        return (i, Mood(rawValue: Int(cues[i][1])) ?? .verse)
+    }
+}
+
+/// Rasa satu bahagian lagu. Menentukan berapa kerap dan kuat lampu berdegup.
+enum Mood: Int {
+    case calm, verse, chorus
+
+    /// Beat antara pukulan. Chorus paling rapat, tapi tak pernah lebih laju dari 0.59 saat.
+    static func stride(_ mood: Mood, period: Double) -> Int {
+        var beats = 1
+        while Double(beats) * period < 0.59 { beats *= 2 }
+        switch mood {
+        case .chorus: return beats
+        case .verse: return beats * 2
+        case .calm: return beats * 4
+        }
+    }
 }
 
 /// Satu tempat dalam setlist. Slot lagu kejutan ada beberapa pilihan lagu.
@@ -52,16 +79,31 @@ struct BeatGrid {
         anchor = time
     }
 
-    func input(at time: Double) -> ShowInput {
+    /// Chorus: pukulan kuat, warna kerap. Verse: separuh kerap dan lembut.
+    /// Tanpa vokal: naik turun perlahan macam ombak.
+    func input(at time: Double, section: Int, mood: Mood) -> ShowInput {
         let steps = ((time - anchor) / period).rounded(.down)
         let beat = max(0, index + Int(steps))
-        let since = max(0, time - anchor - steps * period)
-        return ShowInput(time: time,
-                         level: 0.3 + 0.5 * exp(-3 * since),
-                         bass: beat % 4 == 0 ? 1 : 0.6,
-                         energy: 0.6,
-                         colorIndex: beat / 2,
-                         sinceBeat: since)
+        let stride = Mood.stride(mood, period: period)
+        let inStride = beat % stride
+        let since = max(0, time - anchor - steps * period) + Double(inStride) * period
+        let spacing = Double(stride) * period
+        let hit = beat / stride
+        let isStrong = hit % 2 == 0
+        // Warna kekal 4 pukulan, dan bertukar bila masuk bahagian baru.
+        let color = section + hit / 4
+        switch mood {
+        case .calm:
+            let swell = 0.5 - 0.5 * cos(2 * .pi * since / spacing)
+            return ShowInput(time: time, level: 0.3 + 0.6 * swell, energy: 0.2, colorIndex: color,
+                             sinceBeat: since, spacing: spacing, strength: 0)
+        case .verse:
+            return ShowInput(time: time, level: 0.5, bass: 0.6, energy: 0.5, colorIndex: color,
+                             sinceBeat: since, spacing: spacing, strength: isStrong ? 0.6 : 0.4)
+        case .chorus:
+            return ShowInput(time: time, level: 0.7, bass: isStrong ? 1 : 0.5, energy: 0.8, colorIndex: color,
+                             sinceBeat: since, spacing: spacing, strength: isStrong ? 1 : 0.75)
+        }
     }
 }
 
@@ -182,15 +224,17 @@ final class BeatShow: ObservableObject {
 
     func input(at time: Double) -> ShowInput? {
         guard isPlaying else { return nil }
+        let section = song?.section(at: time - start) ?? (index: 0, mood: Mood.verse)
         if usesWaveform, let timeline = timeline {
             let t = time - start
             // Konsert selalunya lebih panjang dari fail: lepas habis, sambung ikut BPM.
             if let last = timeline.beats.last, t > last + 1 {
-                return BeatGrid(bpm: bpm, anchor: start + last).input(at: time)
+                return BeatGrid(bpm: bpm, anchor: start + last)
+                    .input(at: time, section: section.index, mood: section.mood)
             }
             return timeline.input(at: t)
         }
-        return grid.input(at: time)
+        return grid.input(at: time, section: section.index, mood: section.mood)
     }
 
     /// Cari fail lagu yang sama dan ambil waveform sebenar.

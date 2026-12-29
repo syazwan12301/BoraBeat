@@ -31,7 +31,7 @@ Ver.4 dan Ver.3 / SE boleh dicampur. App tak hadkan bilangan, tapi iPhone sendir
 
 ## Data setlist
 
-`BoraBeat/Show/ArirangSetlist.json` simpan BPM dan tempoh setiap lagu, dari [songbpm.com](https://songbpm.com/@bts) (versi studio). Ini bukan data lightstick rasmi dan bukan waveform; versi konsert boleh lain tempo, sebab tu ada butang ketuk.
+`BoraBeat/Show/ArirangSetlist.json` simpan BPM dan tempoh setiap lagu, dari [songbpm.com](https://songbpm.com/@bts) (versi studio). `cues` tandakan bahagian tanpa vokal, verse dan chorus, dikira dari masa baris lirik di [lrclib.net](https://lrclib.net); lampu berdegup kuat masa chorus, separuh kerap masa verse, dan berombak perlahan masa tiada vokal. Ini bukan data lightstick rasmi dan bukan waveform; versi konsert boleh lain tempo, sebab tu ada butang ketuk.
 
 Kalau fail lagu yang sama ada dalam tab **Lagu**, app guna waveform sebenar dari fail tu (kuat bunyi, bass, beat).
 
