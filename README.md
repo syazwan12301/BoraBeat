@@ -16,6 +16,7 @@ Dengan Apple ID percuma, app tamat tempoh selepas 7 hari dan kena install semula
 2. Buka BoraBeat, tekan **Connect**. Pilih lightstick satu-satu, atau tekan **Connect semua**. Nak tambah lagi, tekan **Urus**.
 3. Pilih sumber:
    - **Lagu**: tekan Tambah lagu dan pilih fail sendiri (mp3, m4a, wav, flac). Beat dicari sekali, jadi sync paling tepat.
+   - **Setlist**: data beat 23 slot ARIRANG World Tour, tanpa perlu main audio. Tekan **Play beat** bila lagu mula, **Next** untuk lagu seterusnya, dan ketuk **Ketuk ikut beat** untuk selaraskan. Biarkan app terbuka di skrin.
    - **Mic**: tekan Mula dengar, lepas tu main lagu di Spotify, Apple Music atau YouTube ikut speaker.
 4. Buka **Lampu** untuk gaya, warna, terang dan laras sync.
 
@@ -24,6 +25,12 @@ Kalau lampu masih kelip biru lepas connect (Ver.4), buka **Urus**, tekan menu **
 Tak pasti lampu mana satu? Pilih **Kelipkan lampu ni** dalam menu yang sama.
 
 Ver.4 dan Ver.3 / SE boleh dicampur. App tak hadkan bilangan, tapi iPhone sendiri ada had sambungan Bluetooth yang bergantung pada model dan peranti lain (contohnya AirPods dan Apple Watch).
+
+## Data setlist
+
+`BoraBeat/Show/ArirangSetlist.json` simpan BPM dan tempoh setiap lagu, dari [songbpm.com](https://songbpm.com/@bts) (versi studio). Ini bukan data lightstick rasmi dan bukan waveform; versi konsert boleh lain tempo, sebab tu ada butang ketuk.
+
+Kalau fail lagu yang sama ada dalam tab **Lagu**, app guna waveform sebenar dari fail tu (kuat bunyi, bass, beat).
 
 ## Lightstick yang disokong
 

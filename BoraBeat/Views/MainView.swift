@@ -14,7 +14,8 @@ struct MainView: View {
         NavigationStack {
             VStack(spacing: 14) {
                 GlobeView()
-                    .frame(height: 190)
+                    .scaleEffect(director.source == .setlist ? 0.6 : 1)
+                    .frame(height: director.source == .setlist ? 110 : 190)
                 StickBar { showSticks = true }
                 Picker("Sumber", selection: $director.source) {
                     ForEach(Source.allCases) { Text($0.label).tag($0) }
@@ -22,6 +23,8 @@ struct MainView: View {
                 .pickerStyle(.segmented)
                 if director.source == .songs {
                     SongsView(add: { showImport = true })
+                } else if director.source == .setlist {
+                    SetlistView()
                 } else {
                     MicView()
                 }

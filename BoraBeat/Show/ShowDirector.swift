@@ -2,9 +2,15 @@ import Combine
 import Foundation
 
 enum Source: String, CaseIterable, Identifiable {
-    case songs, mic
+    case songs, setlist, mic
     var id: String { rawValue }
-    var label: String { self == .songs ? "Lagu" : "Mic" }
+    var label: String {
+        switch self {
+        case .songs: return "Lagu"
+        case .setlist: return "Setlist"
+        case .mic: return "Mic"
+        }
+    }
 }
 
 final class ShowSettings: ObservableObject {
@@ -46,17 +52,16 @@ final class ShowDirector: ObservableObject {
     let hub = StickHub()
     let player = MusicPlayer()
     let mic = MicListener()
+    let beats = BeatShow()
     let settings = ShowSettings()
     let glow = Glow()
 
     @Published var source: Source = .songs {
         didSet {
             guard source != oldValue else { return }
-            if source == .songs {
-                mic.stop()
-            } else {
-                player.pause()
-            }
+            if source != .mic { mic.stop() }
+            if source != .songs { player.pause() }
+            if source != .setlist { beats.stop() }
         }
     }
 
@@ -65,6 +70,7 @@ final class ShowDirector: ObservableObject {
     private let radioDelay = 0.05
 
     init() {
+        beats.library = { [player] in player.songs }
         let t = DispatchSource.makeTimerSource(queue: .main)
         t.schedule(deadline: .now(), repeating: .milliseconds(33), leeway: .milliseconds(3))
         t.setEventHandler { [weak self] in self?.tick() }
@@ -83,6 +89,8 @@ final class ShowDirector: ObservableObject {
         } else if source == .songs && player.isPlaying, let timeline = player.timeline {
             let t = player.audibleTime + radioDelay + settings.offset / 1000
             color = ShowEngine.color(mode: settings.mode, colors: colors, input: timeline.input(at: t))
+        } else if source == .setlist, let input = beats.input(at: now + radioDelay + settings.offset / 1000) {
+            color = ShowEngine.color(mode: settings.mode, colors: colors, input: input)
         } else {
             color = ShowEngine.resting(colors[0], time: now)
         }

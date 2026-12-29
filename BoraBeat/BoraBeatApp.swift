@@ -10,6 +10,7 @@ struct BoraBeatApp: App {
                 .environmentObject(director.hub)
                 .environmentObject(director.player)
                 .environmentObject(director.mic)
+                .environmentObject(director.beats)
                 .environmentObject(director.settings)
                 .environmentObject(director.glow)
                 .preferredColorScheme(.dark)

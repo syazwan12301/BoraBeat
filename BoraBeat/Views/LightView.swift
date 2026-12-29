@@ -35,7 +35,7 @@ struct LightView: View {
                 } header: {
                     Text("Laras sync")
                 } footer: {
-                    Text("Lampu lambat? Gerakkan ke kanan. Lampu awal? Ke kiri. Untuk mod Lagu sahaja.")
+                    Text("Lampu lambat? Gerakkan ke kanan. Lampu awal? Ke kiri. Untuk mod Lagu dan Setlist.")
                 }
             }
             .navigationTitle("Lampu")

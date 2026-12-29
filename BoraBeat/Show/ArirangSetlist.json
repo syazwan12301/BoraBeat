@@ -1,0 +1,340 @@
+{
+ "name": "BTS WORLD TOUR ARIRANG",
+ "source": "BPM dan tempoh dari songbpm.com (versi studio). Mikrokosmos disimpan separuh tempo (174 -> 87).",
+ "slots": [
+  {
+   "number": 1,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Hooligan",
+     "bpm": 135,
+     "duration": 182
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Aliens",
+     "bpm": 98,
+     "duration": 168
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Run BTS",
+     "bpm": 77,
+     "duration": 205,
+     "aliases": [
+      "달려라 방탄"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "encore": false,
+   "songs": [
+    {
+     "title": "they don't know 'bout us",
+     "bpm": 138,
+     "duration": 164
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Like Animals",
+     "bpm": 79,
+     "duration": 190
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "encore": false,
+   "songs": [
+    {
+     "title": "FAKE LOVE",
+     "bpm": 78,
+     "duration": 242
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "encore": false,
+   "songs": [
+    {
+     "title": "SWIM",
+     "bpm": 94,
+     "duration": 159
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Merry Go Round",
+     "bpm": 84,
+     "duration": 230
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "encore": false,
+   "songs": [
+    {
+     "title": "2.0",
+     "bpm": 130,
+     "duration": 170
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "encore": false,
+   "songs": [
+    {
+     "title": "NORMAL",
+     "bpm": 73,
+     "duration": 182
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Not Today",
+     "bpm": 110,
+     "duration": 232
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "encore": false,
+   "songs": [
+    {
+     "title": "MIC Drop",
+     "bpm": 170,
+     "duration": 238
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "encore": false,
+   "songs": [
+    {
+     "title": "FYA",
+     "bpm": 129,
+     "duration": 181
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Burning Up (FIRE)",
+     "bpm": 100,
+     "duration": 203,
+     "aliases": [
+      "Fire",
+      "불타오르네"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "encore": false,
+   "songs": [
+    {
+     "title": "Body to Body",
+     "bpm": 120,
+     "duration": 190
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "encore": false,
+   "songs": [
+    {
+     "title": "IDOL",
+     "bpm": 126,
+     "duration": 260
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Come Over",
+     "bpm": 95,
+     "duration": 179
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Butter",
+     "bpm": 110,
+     "duration": 164
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Dynamite",
+     "bpm": 114,
+     "duration": 199
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Spring Day",
+     "bpm": 107,
+     "duration": 274,
+     "aliases": [
+      "봄날"
+     ]
+    },
+    {
+     "title": "Mikrokosmos",
+     "bpm": 87,
+     "duration": 224,
+     "aliases": [
+      "소우주"
+     ]
+    },
+    {
+     "title": "I Need U",
+     "bpm": 79,
+     "duration": 211
+    },
+    {
+     "title": "Save Me",
+     "bpm": 140,
+     "duration": 197
+    },
+    {
+     "title": "Blood, Sweat & Tears",
+     "bpm": 93,
+     "duration": 217,
+     "aliases": [
+      "피 땀 눈물"
+     ]
+    },
+    {
+     "title": "Dope",
+     "bpm": 154,
+     "duration": 240,
+     "aliases": [
+      "쩔어"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 21,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Spring Day",
+     "bpm": 107,
+     "duration": 274,
+     "aliases": [
+      "봄날"
+     ]
+    },
+    {
+     "title": "Mikrokosmos",
+     "bpm": 87,
+     "duration": 224,
+     "aliases": [
+      "소우주"
+     ]
+    },
+    {
+     "title": "I Need U",
+     "bpm": 79,
+     "duration": 211
+    },
+    {
+     "title": "Save Me",
+     "bpm": 140,
+     "duration": 197
+    },
+    {
+     "title": "Blood, Sweat & Tears",
+     "bpm": 93,
+     "duration": 217,
+     "aliases": [
+      "피 땀 눈물"
+     ]
+    },
+    {
+     "title": "Dope",
+     "bpm": 154,
+     "duration": 240,
+     "aliases": [
+      "쩔어"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 22,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Please",
+     "bpm": 85,
+     "duration": 173
+    }
+   ]
+  },
+  {
+   "number": 23,
+   "encore": true,
+   "songs": [
+    {
+     "title": "Into the Sun",
+     "bpm": 99,
+     "duration": 228
+    }
+   ]
+  }
+ ]
+}
