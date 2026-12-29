@@ -19,6 +19,9 @@ Dengan Apple ID percuma, app tamat tempoh selepas 7 hari dan kena install semula
    - **Setlist**: data beat 23 slot ARIRANG World Tour, tanpa perlu main audio. Tekan **Play beat** bila lagu mula, **Next** untuk lagu seterusnya, dan ketuk **Ketuk ikut beat** untuk selaraskan. Biarkan app terbuka di skrin.
    - **Mic**: tekan Mula dengar, lepas tu main lagu di Spotify, Apple Music atau YouTube ikut speaker.
 4. Buka **Lampu** untuk gaya, warna, terang dan laras sync.
+5. Tekan ikon **Lirik** (kiri atas) untuk lirik yang bergerak ikut lagu. Tekan satu baris untuk lompat ke situ. Dalam Setlist, tekan baris yang tengah dinyanyikan untuk selaraskan dengan konsert.
+
+Lirik tak dibundle dalam app. Bila skrin Lirik dibuka, app hantar tajuk dan artis lagu ke [lrclib.net](https://lrclib.net) dan simpan hasilnya dalam iPhone. Fail `.lrc` sendiri pun boleh diimport.
 
 Kalau lampu masih kelip biru lepas connect (Ver.4), buka **Urus**, tekan menu **…** pada lampu tu dan pilih **Masih kelip biru?** sekali.
 

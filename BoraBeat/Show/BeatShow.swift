@@ -132,6 +132,18 @@ final class BeatShow: ObservableObject {
         load()
     }
 
+    /// Masa dalam lagu sekarang, untuk lirik.
+    var elapsed: Double? {
+        isPlaying ? ProcessInfo.processInfo.systemUptime - start : nil
+    }
+
+    /// Baris lirik ditekan: lagu sekarang berada di `time`. Grid BPM kekal pada rentaknya,
+    /// sebab permulaan baris tak semestinya tepat atas beat.
+    func seek(to time: Double) {
+        if !isPlaying { play() }
+        start = ProcessInfo.processInfo.systemUptime - time
+    }
+
     /// Ketukan pengguna = beat. Empat ketukan atau lebih turut baiki BPM.
     func tap() {
         let now = ProcessInfo.processInfo.systemUptime
@@ -243,7 +255,7 @@ final class BeatShow: ObservableObject {
     }
 
     /// " run bts " supaya padanan ikut perkataan penuh.
-    private static func words(_ text: String) -> String {
+    static func words(_ text: String) -> String {
         let plain = text.precomposedStringWithCanonicalMapping.lowercased()
             .replacingOccurrences(of: "'", with: "")
             .replacingOccurrences(of: "\u{2019}", with: "")

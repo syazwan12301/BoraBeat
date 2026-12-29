@@ -8,6 +8,7 @@ struct MainView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showLight = false
     @State private var showSticks = false
+    @State private var showLyrics = false
     @State private var showImport = false
 
     var body: some View {
@@ -34,6 +35,13 @@ struct MainView: View {
             .navigationTitle("BoraBeat")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if director.source != .mic {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showLyrics = true } label: {
+                            Label("Lirik", systemImage: "quote.bubble")
+                        }
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showLight = true } label: {
                         Label("Lampu", systemImage: "slider.horizontal.3")
@@ -43,6 +51,7 @@ struct MainView: View {
         }
         .sheet(isPresented: $showLight) { LightView() }
         .sheet(isPresented: $showSticks) { SticksView() }
+        .sheet(isPresented: $showLyrics) { LyricsView(source: director.source) }
         .fileImporter(isPresented: $showImport, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { player.add(urls) }
         }
