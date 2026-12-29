@@ -41,9 +41,9 @@ final class Glow: ObservableObject {
     @Published var color: RGB = .purple
 }
 
-/// Jantung app: 30 kali sesaat, tukar lagu -> warna -> lightstick.
+/// Jantung app: 30 kali sesaat, tukar lagu -> warna -> semua lightstick.
 final class ShowDirector: ObservableObject {
-    let stick = LightStick()
+    let hub = StickHub()
     let player = MusicPlayer()
     let mic = MicListener()
     let settings = ShowSettings()
@@ -87,7 +87,7 @@ final class ShowDirector: ObservableObject {
             color = ShowEngine.resting(colors[0], time: now)
         }
         glow.color = color
-        stick.show(ledColor(color))
+        hub.show(ledColor(color))
     }
 
     /// Mata nampak LED 30% macam dah terang, jadi gelapkan bahagian bawah sikit.

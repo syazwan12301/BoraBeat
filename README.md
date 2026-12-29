@@ -1,6 +1,6 @@
 # BoraBeat
 
-App iPhone (iOS 17+) yang main lagu dan sync warna ARMY Bomb ikut beat. App peminat, bukan rasmi.
+App iPhone (iOS 17+) yang main lagu dan sync warna ARMY Bomb ikut beat. Boleh connect banyak lightstick serentak. App peminat, bukan rasmi.
 
 ## Pasang
 
@@ -12,14 +12,18 @@ Dengan Apple ID percuma, app tamat tempoh selepas 7 hari dan kena install semula
 
 ## Guna
 
-1. Tutup app rasmi. Tukar lightstick ke mod Bluetooth (kelip biru).
-2. Buka BoraBeat, tekan **Connect**.
+1. Tutup app rasmi. Tukar semua lightstick ke mod Bluetooth (kelip biru).
+2. Buka BoraBeat, tekan **Connect**. Pilih lightstick satu-satu, atau tekan **Connect semua**. Nak tambah lagi, tekan **Urus**.
 3. Pilih sumber:
    - **Lagu**: tekan Tambah lagu dan pilih fail sendiri (mp3, m4a, wav, flac). Beat dicari sekali, jadi sync paling tepat.
    - **Mic**: tekan Mula dengar, lepas tu main lagu di Spotify, Apple Music atau YouTube ikut speaker.
 4. Buka **Lampu** untuk gaya, warna, terang dan laras sync.
 
-Kalau lampu masih kelip biru lepas connect (Ver.4), buka Lampu dan tekan **Masih kelip biru?** sekali.
+Kalau lampu masih kelip biru lepas connect (Ver.4), buka **Urus**, tekan menu **…** pada lampu tu dan pilih **Masih kelip biru?** sekali.
+
+Tak pasti lampu mana satu? Pilih **Kelipkan lampu ni** dalam menu yang sama.
+
+Ver.4 dan Ver.3 / SE boleh dicampur. App tak hadkan bilangan, tapi iPhone sendiri ada had sambungan Bluetooth yang bergantung pada model dan peranti lain (contohnya AirPods dan Apple Watch).
 
 ## Lightstick yang disokong
 
@@ -32,7 +36,7 @@ Versi lebih lama belum disahkan.
 
 ## Status
 
-Kod belum pernah di-compile dalam Xcode atau dicuba dengan lightstick sebenar. Logik beat diuji dengan lagu buatan pada 75 hingga 174 BPM.
+Kod di-compile oleh GitHub Actions, tapi belum dicuba dengan lightstick sebenar, termasuk sambungan banyak lightstick. Logik beat diuji dengan lagu buatan pada 75 hingga 174 BPM.
 
 ## Kredit
 

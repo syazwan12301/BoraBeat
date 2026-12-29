@@ -7,6 +7,7 @@ struct MainView: View {
     @EnvironmentObject private var mic: MicListener
     @Environment(\.scenePhase) private var scenePhase
     @State private var showLight = false
+    @State private var showSticks = false
     @State private var showImport = false
 
     var body: some View {
@@ -14,7 +15,7 @@ struct MainView: View {
             VStack(spacing: 14) {
                 GlobeView()
                     .frame(height: 190)
-                StickBar { showLight = true }
+                StickBar { showSticks = true }
                 Picker("Sumber", selection: $director.source) {
                     ForEach(Source.allCases) { Text($0.label).tag($0) }
                 }
@@ -38,6 +39,7 @@ struct MainView: View {
             }
         }
         .sheet(isPresented: $showLight) { LightView() }
+        .sheet(isPresented: $showSticks) { SticksView() }
         .fileImporter(isPresented: $showImport, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { player.add(urls) }
         }
@@ -87,55 +89,38 @@ struct GlobeView: View {
 }
 
 struct StickBar: View {
-    @EnvironmentObject private var stick: LightStick
+    @EnvironmentObject private var hub: StickHub
     let open: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: stick.state == .ready ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right")
-                .foregroundStyle(stick.state == .ready ? Color.green : Color.secondary)
+            Image(systemName: hub.readyCount > 0 ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right")
+                .foregroundStyle(hub.readyCount > 0 ? Color.green : Color.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(detail).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
-            button
+            if hub.sticks.isEmpty {
+                Button("Connect", action: open).buttonStyle(.borderedProminent)
+            } else {
+                Button("Urus", action: open).buttonStyle(.bordered)
+            }
         }
         .padding(12)
         .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
     }
 
-    @ViewBuilder private var button: some View {
-        switch stick.state {
-        case .idle, .failed:
-            Button("Connect") { stick.connect() }.buttonStyle(.borderedProminent)
-        case .scanning, .connecting:
-            Button("Batal") { stick.disconnect() }.buttonStyle(.bordered)
-        case .ready:
-            Button("Lampu", action: open).buttonStyle(.bordered)
-        }
-    }
-
     private var title: String {
-        switch stick.state {
-        case .idle: return "Lightstick belum connect"
-        case .scanning: return "Tengah cari…"
-        case .connecting: return "Tengah connect…"
-        case .ready: return "ARMY Bomb \(stick.family?.label ?? "")"
-        case .failed: return "Tak dapat connect"
-        }
+        if hub.sticks.isEmpty { return "Lightstick belum connect" }
+        if hub.readyCount == hub.sticks.count { return "\(hub.readyCount) ARMY Bomb connect" }
+        return "\(hub.readyCount) daripada \(hub.sticks.count) ARMY Bomb connect"
     }
 
     private var detail: String {
-        switch stick.state {
-        case .idle: return "Tukar lightstick ke mod Bluetooth (kelip biru)"
-        case .scanning: return "Dekatkan lightstick, tutup app rasmi"
-        case .connecting: return stick.name
-        case .ready:
-            if let b = stick.battery { return "Bateri \(b)%" }
-            return "Dah sedia"
-        case .failed(let reason): return reason
-        }
+        if hub.sticks.isEmpty { return "Tukar lightstick ke mod Bluetooth (kelip biru)" }
+        if let low = hub.sticks.compactMap(\.battery).min() { return "Bateri paling rendah \(low)%" }
+        return hub.readyCount > 0 ? "Dah sedia" : "Tekan Urus untuk tengok status"
     }
 }

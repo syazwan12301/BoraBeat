@@ -2,7 +2,6 @@ import SwiftUI
 
 struct LightView: View {
     @EnvironmentObject private var settings: ShowSettings
-    @EnvironmentObject private var stick: LightStick
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -37,18 +36,6 @@ struct LightView: View {
                     Text("Laras sync")
                 } footer: {
                     Text("Lampu lambat? Gerakkan ke kanan. Lampu awal? Ke kiri. Untuk mod Lagu sahaja.")
-                }
-                if stick.state == .ready {
-                    Section {
-                        if stick.canStopBlinking {
-                            Button("Masih kelip biru?") { stick.stopBlinking() }
-                        }
-                        Button("Putuskan lightstick", role: .destructive) { stick.disconnect() }
-                    } footer: {
-                        if stick.canStopBlinking {
-                            Text("Tekan sekali je. Lightstick akan putus 1-2 saat, lepas tu app connect balik sendiri.")
-                        }
-                    }
                 }
             }
             .navigationTitle("Lampu")

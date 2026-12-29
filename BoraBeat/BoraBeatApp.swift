@@ -7,7 +7,7 @@ struct BoraBeatApp: App {
     var body: some Scene {
         WindowGroup {
             MainView(director: director)
-                .environmentObject(director.stick)
+                .environmentObject(director.hub)
                 .environmentObject(director.player)
                 .environmentObject(director.mic)
                 .environmentObject(director.settings)
