@@ -20,6 +20,9 @@ final class ShowSettings: ObservableObject {
         didSet { if let d = try? JSONEncoder().encode(custom) { store.set(d, forKey: "custom") } }
     }
     @Published var brightness: Double { didSet { store.set(brightness, forKey: "brightness") } }
+    /// Benar masa jari pegang slider Terang: tunjuk warna penuh yang tetap, bukan show.
+    @Published var isAdjustingBrightness = false
+    static let brightnessRange = 0.2...1.0
     /// Milisaat. Positif = lampu lebih awal.
     @Published var offset: Double { didSet { store.set(offset, forKey: "offset") } }
 
@@ -35,7 +38,8 @@ final class ShowSettings: ObservableObject {
         } else {
             custom = .purple
         }
-        brightness = store.object(forKey: "brightness") as? Double ?? 1
+        let saved = store.object(forKey: "brightness") as? Double ?? 1
+        brightness = min(1, max(ShowSettings.brightnessRange.lowerBound, saved))
         offset = store.double(forKey: "offset")
     }
 
@@ -84,7 +88,9 @@ final class ShowDirector: ObservableObject {
         let now = ProcessInfo.processInfo.systemUptime
         let colors = settings.colors
         let color: RGB
-        if source == .mic && mic.isOn {
+        if settings.isAdjustingBrightness {
+            color = colors[0]
+        } else if source == .mic && mic.isOn {
             color = ShowEngine.color(mode: settings.mode, colors: colors, input: mic.input(now: now))
         } else if source == .songs && player.isPlaying, let timeline = player.timeline {
             let t = player.audibleTime + radioDelay + settings.offset / 1000
@@ -94,14 +100,16 @@ final class ShowDirector: ObservableObject {
         } else {
             color = ShowEngine.resting(colors[0], time: now)
         }
-        glow.color = color
-        hub.show(ledColor(color))
+        // Skrin dan lampu guna warna yang sama, jadi preview ikut slider Terang.
+        let visible = color.scaled(settings.brightness)
+        glow.color = visible
+        hub.show(ledColor(visible))
     }
 
     /// Mata nampak LED 30% macam dah terang, jadi gelapkan bahagian bawah sikit.
     private func ledColor(_ c: RGB) -> RGB {
         let peak = max(c.r, c.g, c.b)
         guard peak > 0 else { return .black }
-        return c.scaled(pow(peak, 0.7) * settings.brightness)
+        return c.scaled(pow(peak, 0.7))
     }
 }

@@ -22,8 +22,20 @@ struct LightView: View {
                         ColorPicker("Pilih warna", selection: customColor, supportsOpacity: false)
                     }
                 }
-                Section("Terang") {
-                    Slider(value: $settings.brightness, in: 0.1...1) { Text("Terang") }
+                Section {
+                    GlowPreview()
+                    HStack {
+                        Slider(value: $settings.brightness, in: ShowSettings.brightnessRange) {
+                            Text("Terang")
+                        } onEditingChanged: { settings.isAdjustingBrightness = $0 }
+                        Text("\(Int((settings.brightness * 100).rounded()))%")
+                            .monospacedDigit()
+                            .frame(width: 52, alignment: .trailing)
+                    }
+                } header: {
+                    Text("Terang")
+                } footer: {
+                    Text("Masa slider dipegang, preview dan lampu tunjuk tahap paling terang. Lepas slider, show sambung semula.")
                 }
                 Section {
                     Slider(value: $settings.offset, in: -400...400, step: 10) { Text("Sync") }
@@ -45,11 +57,25 @@ struct LightView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onDisappear { settings.isAdjustingBrightness = false }
         .preferredColorScheme(.dark)
     }
 
     private var customColor: Binding<Color> {
         Binding(get: { settings.custom.color }, set: { settings.custom = RGB($0) })
+    }
+}
+
+/// Warna yang tengah dihantar ke lampu. View sendiri supaya 30 fps tak lukis semula borang.
+struct GlowPreview: View {
+    @EnvironmentObject private var glow: Glow
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10)
+            .fill(glow.color.color)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.25), lineWidth: 1))
+            .frame(height: 48)
+            .accessibilityHidden(true)
     }
 }
 
