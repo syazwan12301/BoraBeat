@@ -128,7 +128,10 @@ final class LyricsStore: ObservableObject {
                 if keepingCurrent { return }
                 let wantsLatin = self.store.bool(forKey: "lyricsLatin")
                 // Tulisan pilihan hanya antara versi yang tempohnya padan, kalau tak masa lirik lari.
-                let close = hits.filter { abs(($0.duration ?? 0) - query.duration) <= 4 }
+                let close = hits.filter { hit in
+                    abs((hit.duration ?? 0) - query.duration) <= 4
+                        && (LRC.parse(hit.syncedLyrics ?? "").last?.time ?? 0) <= query.duration + 5
+                }
                 if let best = close.first(where: { $0.isHangul != wantsLatin }) ?? hits.first {
                     self.use(best)
                 } else {
@@ -197,15 +200,21 @@ final class LyricsStore: ObservableObject {
 
     /// Tajuk yang sama dahulu, lepas tu tempoh paling dekat supaya masa lirik betul.
     nonisolated private static func rank(_ hits: [LyricsHit], query: LyricsQuery, title: String) -> [LyricsHit] {
-        func distance(_ h: LyricsHit) -> Double {
+        func distance(_ h: LyricsHit, _ lastLine: Double) -> Double {
             let gap = h.duration.map { abs($0 - query.duration) } ?? 60
             let sameTitle = BeatShow.words(h.trackName ?? "") == BeatShow.words(title)
-            return gap + (sameTitle ? 0 : 30)
+            // Baris selepas lagu habis = masa lirik versi tu salah.
+            let overruns = query.duration > 0 && lastLine > query.duration + 5
+            return gap + (sameTitle ? 0 : 30) + (overruns ? 60 : 0)
         }
         var seen: Set<String> = []
         return hits
-            .filter { !($0.syncedLyrics ?? "").isEmpty }
-            .sorted { distance($0) < distance($1) }
+            .compactMap { hit -> (hit: LyricsHit, score: Double)? in
+                guard let last = LRC.parse(hit.syncedLyrics ?? "").last else { return nil }
+                return (hit, distance(hit, last.time))
+            }
+            .sorted { $0.score < $1.score }
+            .map { $0.hit }
             .filter { seen.insert($0.syncedLyrics ?? "").inserted }
     }
 }
