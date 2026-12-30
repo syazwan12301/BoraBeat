@@ -106,7 +106,8 @@ struct StickBar: View {
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)
         }
-        .padding(.horizontal, 14)
+        .padding(.leading, 14)
+        .padding(.trailing, 22)
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
     }

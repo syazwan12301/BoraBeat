@@ -86,7 +86,7 @@ enum ShowEngine {
 
     /// Lampu tenang masa lagu berhenti.
     static func resting(_ color: RGB, time: Double) -> RGB {
-        color.scaled(0.28 + 0.12 * sin(time * 1.2))
+        color.scaled(0.55 + 0.15 * sin(time * 1.2))
     }
 
     private static func wrap(_ i: Int, _ n: Int) -> Int { ((i % n) + n) % n }
