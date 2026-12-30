@@ -63,21 +63,26 @@ final class ShowDirector: ObservableObject {
     let settings = ShowSettings()
     let glow = Glow()
 
-    @Published var source: Source = .songs {
+    /// Apa yang kawal lampu. Bertukar bila sesuatu dimainkan, bukan bila tab dibuka.
+    @Published private(set) var source: Source = .setlist {
         didSet {
             guard source != oldValue else { return }
-            if source != .mic { mic.stop() }
+            if source != .mic { mic.stop(keepSession: source == .songs) }
             if source != .songs { player.pause() }
             if source != .setlist { beats.stop() }
         }
     }
 
     private var timer: DispatchSourceTimer?
+    private var watchers: Set<AnyCancellable> = []
     /// Masa purata warna sampai ke lampu melalui Bluetooth.
     private let radioDelay = 0.05
 
     init() {
         beats.library = { [player] in player.songs }
+        follow(player.$isPlaying, .songs)
+        follow(beats.$isPlaying, .setlist)
+        follow(mic.$isOn, .mic)
         let t = DispatchSource.makeTimerSource(queue: .main)
         t.schedule(deadline: .now(), repeating: .milliseconds(33), leeway: .milliseconds(3))
         t.setEventHandler { [weak self] in self?.tick() }
@@ -86,6 +91,24 @@ final class ShowDirector: ObservableObject {
     }
 
     deinit { timer?.cancel() }
+
+    /// Tab dibuka: tunjuk warna tab tu, tapi jangan ganggu yang tengah main.
+    func browse(_ tab: AppTab) {
+        guard !player.isPlaying, !beats.isPlaying, !mic.isOn else { return }
+        switch tab {
+        case .setlist: source = .setlist
+        case .songs: source = .songs
+        case .mic: source = .mic
+        case .light: break
+        }
+    }
+
+    private func follow(_ isOn: Published<Bool>.Publisher, _ source: Source) {
+        isOn.removeDuplicates()
+            .filter { $0 }
+            .sink { [weak self] _ in self?.source = source }
+            .store(in: &watchers)
+    }
 
     private func tick() {
         let now = ProcessInfo.processInfo.systemUptime

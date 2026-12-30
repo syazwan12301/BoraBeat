@@ -27,10 +27,12 @@ final class MicListener: ObservableObject {
         }
     }
 
-    func stop() {
+    /// `keepSession`: lagu baru mula main, jadi jangan matikan sesi audio dia.
+    func stop(keepSession: Bool = false) {
         guard isOn else { return }
         teardown()
         isOn = false
+        if keepSession { return }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

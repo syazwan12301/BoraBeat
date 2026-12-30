@@ -6,14 +6,14 @@ struct SongsView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if player.current != nil { TransportView() }
+            if player.current != nil { TransportView().padding(.horizontal) }
             if player.songs.isEmpty {
                 ContentUnavailableView {
                     Label("Belum ada lagu", systemImage: "music.note.list")
                 } description: {
-                    Text("Masukkan fail lagu sendiri (mp3, m4a, wav, flac). Guna Spotify atau Apple Music? Tukar ke Mic.")
+                    Text("Masukkan fail lagu sendiri (mp3, m4a, wav, flac). Guna Spotify atau Apple Music? Guna tab Mic.")
                 } actions: {
-                    Button("Tambah lagu", action: add).buttonStyle(.borderedProminent)
+                    Button("Tambah lagu", action: add).glassButton(prominent: true)
                 }
             } else {
                 List {
@@ -30,7 +30,6 @@ struct SongsView: View {
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
-                .padding(.horizontal, -16)
             }
         }
     }
@@ -94,6 +93,8 @@ struct TransportView: View {
                     .accessibilityLabel("Lagu seterusnya")
             }
         }
+        .padding(14)
+        .glassCard()
     }
 
     private var status: String {
@@ -114,6 +115,7 @@ struct MicView: View {
     var body: some View {
         VStack(spacing: 16) {
             Spacer()
+            GlowOrb(size: 190)
             Text(mic.isOn ? "Tengah dengar" : "Main lagu dari mana-mana app")
                 .font(.headline)
             Text(mic.isOn
@@ -127,7 +129,7 @@ struct MicView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
-            .buttonStyle(.borderedProminent)
+            .glassButton(prominent: true)
             Spacer()
         }
         .padding(.horizontal)

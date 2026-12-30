@@ -1,57 +1,38 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum AppTab: String {
+    case setlist, songs, mic, light
+}
+
 struct MainView: View {
     @ObservedObject var director: ShowDirector
     @EnvironmentObject private var player: MusicPlayer
     @EnvironmentObject private var mic: MicListener
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showLight = false
+    @AppStorage("tab") private var tab = AppTab.setlist
     @State private var showSticks = false
-    @State private var showLyrics = false
     @State private var showImport = false
+    @State private var lyricsSource: Source?
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 14) {
-                GlobeView()
-                    .scaleEffect(director.source == .setlist ? 0.6 : 1)
-                    .frame(height: director.source == .setlist ? 110 : 190)
-                StickBar { showSticks = true }
-                Picker("Sumber", selection: $director.source) {
-                    ForEach(Source.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                if director.source == .songs {
-                    SongsView(add: { showImport = true })
-                } else if director.source == .setlist {
-                    SetlistView()
-                } else {
-                    MicView()
-                }
-            }
-            .padding(.horizontal)
-            .background(Color(red: 0.05, green: 0.03, blue: 0.09).ignoresSafeArea())
-            .navigationTitle("BoraBeat")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if director.source != .mic {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { showLyrics = true } label: {
-                            Label("Lirik", systemImage: "quote.bubble")
-                        }
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showLight = true } label: {
-                        Label("Lampu", systemImage: "slider.horizontal.3")
-                    }
-                }
-            }
+        TabView(selection: $tab) {
+            page("Setlist", lyrics: .setlist) { SetlistView() }
+                .tabItem { Label("Setlist", systemImage: "list.star") }
+                .tag(AppTab.setlist)
+            page("Lagu", lyrics: .songs) { SongsView(add: { showImport = true }) }
+                .tabItem { Label("Lagu", systemImage: "music.note") }
+                .tag(AppTab.songs)
+            page("Mic", lyrics: nil) { MicView() }
+                .tabItem { Label("Mic", systemImage: "mic.fill") }
+                .tag(AppTab.mic)
+            page("Lampu", lyrics: nil) { LightView() }
+                .tabItem { Label("Lampu", systemImage: "lightbulb.max.fill") }
+                .tag(AppTab.light)
         }
-        .sheet(isPresented: $showLight) { LightView() }
+        .tabAccessory { StickBar { showSticks = true } }
         .sheet(isPresented: $showSticks) { SticksView() }
-        .sheet(isPresented: $showLyrics) { LyricsView(source: director.source) }
+        .sheet(item: $lyricsSource) { LyricsView(source: $0) }
         .fileImporter(isPresented: $showImport, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { player.add(urls) }
         }
@@ -63,6 +44,35 @@ struct MainView: View {
         .onChange(of: scenePhase) { _, phase in
             // Fail yang diletak terus melalui app Files akan muncul.
             if phase == .active { player.reload() }
+        }
+        .onChange(of: tab) { _, tab in director.browse(tab) }
+        .onAppear {
+            director.browse(tab)
+            #if DEBUG
+            // Untuk screenshot CI: `simctl launch … -autoplay YES -openSticks YES`.
+            if UserDefaults.standard.bool(forKey: "autoplay") { director.beats.toggle() }
+            if UserDefaults.standard.bool(forKey: "openSticks") { showSticks = true }
+            #endif
+        }
+    }
+
+    private func page<Content: View>(_ title: String, lyrics: Source?,
+                                     @ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
+            content()
+                .legacyAccessory { StickBar { showSticks = true } }
+                .background { StageBackground() }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    if let lyrics = lyrics {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button { lyricsSource = lyrics } label: {
+                                Label("Lirik", systemImage: "quote.bubble")
+                            }
+                        }
+                    }
+                }
         }
     }
 
@@ -79,49 +89,26 @@ struct MainView: View {
     }
 }
 
-struct GlobeView: View {
-    @EnvironmentObject private var glow: Glow
-
-    var body: some View {
-        let c = glow.color.color
-        ZStack {
-            Circle()
-                .fill(c)
-                .blur(radius: 45)
-                .opacity(0.8)
-                .frame(width: 170, height: 170)
-            Circle()
-                .fill(RadialGradient(colors: [c.opacity(0.95), c.opacity(0.45)],
-                                     center: .center, startRadius: 4, endRadius: 75))
-                .overlay(Circle().stroke(Color.white.opacity(0.25), lineWidth: 1))
-                .frame(width: 140, height: 140)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
+/// Status lightstick: sentiasa nampak, dari mana-mana tab.
 struct StickBar: View {
     @EnvironmentObject private var hub: StickHub
     let open: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: hub.readyCount > 0 ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right")
-                .foregroundStyle(hub.readyCount > 0 ? Color.green : Color.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            GlowOrb(size: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
-            if hub.sticks.isEmpty {
-                Button("Connect", action: open).buttonStyle(.borderedProminent)
-            } else {
-                Button("Urus", action: open).buttonStyle(.bordered)
-            }
+            Button(hub.sticks.isEmpty ? "Connect" : "Urus", action: open)
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
         }
-        .padding(12)
-        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 14)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: open)
     }
 
     private var title: String {
@@ -131,7 +118,7 @@ struct StickBar: View {
     }
 
     private var detail: String {
-        if hub.sticks.isEmpty { return "Tukar lightstick ke mod Bluetooth (kelip biru)" }
+        if hub.sticks.isEmpty { return "Tukar ke mod Bluetooth (kelip biru)" }
         if let low = hub.sticks.compactMap(\.battery).min() { return "Bateri paling rendah \(low)%" }
         return hub.readyCount > 0 ? "Dah sedia" : "Tekan Urus untuk tengok status"
     }

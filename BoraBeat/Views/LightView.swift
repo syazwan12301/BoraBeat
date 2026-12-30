@@ -2,68 +2,59 @@ import SwiftUI
 
 struct LightView: View {
     @EnvironmentObject private var settings: ShowSettings
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Toggle("Set lampu ikut lagu", isOn: $settings.usesSongLight)
-                } footer: {
-                    Text("Lagu dalam setlist guna warna dan rentak sendiri. Tutup kalau nak guna Gaya dan Warna di bawah untuk semua lagu.")
+        Form {
+            Section {
+                Toggle("Set lampu ikut lagu", isOn: $settings.usesSongLight)
+            } footer: {
+                Text("Lagu dalam setlist guna warna dan rentak sendiri. Tutup kalau nak guna Gaya dan Warna di bawah untuk semua lagu.")
+            }
+            Section("Gaya") {
+                Picker("Gaya", selection: $settings.mode) {
+                    ForEach(ShowMode.allCases) { Text($0.label).tag($0) }
                 }
-                Section("Gaya") {
-                    Picker("Gaya", selection: $settings.mode) {
-                        ForEach(ShowMode.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    Text(settings.mode.detail).font(.footnote).foregroundStyle(.secondary)
+                .pickerStyle(.segmented)
+                Text(settings.mode.detail).font(.footnote).foregroundStyle(.secondary)
+            }
+            Section("Warna") {
+                ForEach(Palette.allCases) { palette in
+                    Button { settings.palette = palette } label: { PaletteRow(palette: palette) }
                 }
-                Section("Warna") {
-                    ForEach(Palette.allCases) { palette in
-                        Button { settings.palette = palette } label: { PaletteRow(palette: palette) }
-                    }
-                    if settings.palette == .custom {
-                        ColorPicker("Pilih warna", selection: customColor, supportsOpacity: false)
-                    }
-                }
-                Section {
-                    GlowPreview()
-                    HStack {
-                        Slider(value: $settings.brightness, in: ShowSettings.brightnessRange) {
-                            Text("Terang")
-                        } onEditingChanged: { settings.isAdjustingBrightness = $0 }
-                        Text("\(Int((settings.brightness * 100).rounded()))%")
-                            .monospacedDigit()
-                            .frame(width: 52, alignment: .trailing)
-                    }
-                } header: {
-                    Text("Terang")
-                } footer: {
-                    Text("Masa slider dipegang, preview dan lampu tunjuk tahap paling terang. Lepas slider, show sambung semula.")
-                }
-                Section {
-                    Slider(value: $settings.offset, in: -400...400, step: 10) { Text("Sync") }
-                    HStack {
-                        Text("\(Int(settings.offset)) ms").monospacedDigit()
-                        Spacer()
-                        Button("Reset") { settings.offset = 0 }
-                    }
-                } header: {
-                    Text("Laras sync")
-                } footer: {
-                    Text("Lampu lambat? Gerakkan ke kanan. Lampu awal? Ke kiri. Untuk mod Lagu dan Setlist.")
+                if settings.palette == .custom {
+                    ColorPicker("Pilih warna", selection: customColor, supportsOpacity: false)
                 }
             }
-            .navigationTitle("Lampu")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Siap") { dismiss() } }
+            Section {
+                GlowPreview()
+                HStack {
+                    Slider(value: $settings.brightness, in: ShowSettings.brightnessRange) {
+                        Text("Terang")
+                    } onEditingChanged: { settings.isAdjustingBrightness = $0 }
+                    Text("\(Int((settings.brightness * 100).rounded()))%")
+                        .monospacedDigit()
+                        .frame(width: 52, alignment: .trailing)
+                }
+            } header: {
+                Text("Terang")
+            } footer: {
+                Text("Masa slider dipegang, preview dan lampu tunjuk tahap paling terang. Lepas slider, show sambung semula.")
+            }
+            Section {
+                Slider(value: $settings.offset, in: -400...400, step: 10) { Text("Sync") }
+                HStack {
+                    Text("\(Int(settings.offset)) ms").monospacedDigit()
+                    Spacer()
+                    Button("Reset") { settings.offset = 0 }
+                }
+            } header: {
+                Text("Laras sync")
+            } footer: {
+                Text("Lampu lambat? Gerakkan ke kanan. Lampu awal? Ke kiri. Untuk mod Lagu dan Setlist.")
             }
         }
-        .presentationDetents([.medium, .large])
+        .scrollContentBackground(.hidden)
         .onDisappear { settings.isAdjustingBrightness = false }
-        .preferredColorScheme(.dark)
     }
 
     private var customColor: Binding<Color> {

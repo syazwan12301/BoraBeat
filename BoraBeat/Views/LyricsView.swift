@@ -20,7 +20,7 @@ struct LyricsView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom) { controls }
-                .background { LyricsBackground() }
+                .background { StageBackground() }
                 .navigationTitle(query?.titles.first ?? "Lirik")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -169,8 +169,9 @@ struct LyricsView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(.ultraThinMaterial)
+        .padding(.vertical, 12)
+        .glassCard()
+        .padding(.horizontal)
     }
 
     private var isPlaying: Bool { source == .setlist ? beats.isPlaying : player.isPlaying }
@@ -198,18 +199,5 @@ struct LyricsView: View {
         let titles = short.isEmpty || short == song.title ? [song.title] : [song.title, short]
         return LyricsQuery(key: "file-" + song.id, titles: titles,
                            artist: song.artist.isEmpty ? "BTS" : song.artist, duration: player.duration)
-    }
-}
-
-/// Latar ikut warna lampu, diasingkan supaya 30 fps tak lukis semula lirik.
-struct LyricsBackground: View {
-    @EnvironmentObject private var glow: Glow
-
-    var body: some View {
-        ZStack {
-            Color(red: 0.05, green: 0.03, blue: 0.09)
-            glow.color.color.opacity(0.25)
-        }
-        .ignoresSafeArea()
     }
 }

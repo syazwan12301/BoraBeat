@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -20,3 +20,42 @@ jobs:
         with:
           name: BoraBeat-ipa
           path: BoraBeat.ipa
+
+  # Screenshot dari Simulator. Hanya bila mesej commit ada [screens].
+  screens:
+    if: contains(github.event.head_commit.message, '[screens]')
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -project BoraBeat.xcodeproj -target BoraBeat -configuration Debug \
+            -sdk iphonesimulator SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+      - name: Screenshot
+        run: |
+          mkdir -p shots
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          r=max((k for k in d if 'iOS' in k and any('iPhone' in x['name'] for x in d[k])), key=lambda k:[int(n) for n in k.split('iOS-')[1].split('-')])
+          p=[x for x in d[r] if 'iPhone' in x['name']]
+          print(r, p[0]['name'], file=sys.stderr)
+          print(p[0]['udid'])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" build/Debug-iphonesimulator/BoraBeat.app
+          shot() { name=$1; shift
+            xcrun simctl terminate "$ID" com.syazwan.borabeat 2>/dev/null || true
+            xcrun simctl launch "$ID" com.syazwan.borabeat "$@"; sleep 8
+            xcrun simctl io "$ID" screenshot "shots/$name.png"; }
+          shot warm -tab setlist
+          shot setlist -tab setlist -autoplay YES
+          shot songs -tab songs
+          shot mic -tab mic
+          shot light -tab light
+          shot sticks -tab setlist -openSticks YES
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots

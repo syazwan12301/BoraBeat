@@ -4,7 +4,7 @@ App iPhone (iOS 17+) yang main lagu dan sync warna ARMY Bomb ikut beat. Boleh co
 
 ## Pasang
 
-**Ada Mac:** buka `BoraBeat.xcodeproj` dalam Xcode 16 atau lebih baru, pilih Team sendiri di Signing & Capabilities, sambung iPhone, tekan Run.
+**Ada Mac:** buka `BoraBeat.xcodeproj` dalam Xcode 26 atau lebih baru (Xcode 27 untuk rupa iOS 27), pilih Team sendiri di Signing & Capabilities, sambung iPhone, tekan Run.
 
 **Takde Mac:** upload folder ni ke satu repo GitHub. Tab Actions akan build `BoraBeat.ipa` (tanpa signature). Download, lepas tu install guna Sideloadly atau AltStore dengan Apple ID sendiri.
 
@@ -14,12 +14,12 @@ Dengan Apple ID percuma, app tamat tempoh selepas 7 hari dan kena install semula
 
 1. Tutup app rasmi. Tukar semua lightstick ke mod Bluetooth (kelip biru).
 2. Buka BoraBeat, tekan **Connect**. Pilih lightstick satu-satu, atau tekan **Connect semua**. Nak tambah lagi, tekan **Urus**.
-3. Pilih sumber:
+3. Pilih tab:
    - **Lagu**: tekan Tambah lagu dan pilih fail sendiri (mp3, m4a, wav, flac). Beat dicari sekali, jadi sync paling tepat.
    - **Setlist**: data beat 23 slot ARIRANG World Tour, tanpa perlu main audio. Tekan **Play beat** bila lagu mula, **Next** untuk lagu seterusnya, dan ketuk **Ketuk ikut beat** untuk selaraskan. Biarkan app terbuka di skrin.
    - **Mic**: tekan Mula dengar, lepas tu main lagu di Spotify, Apple Music atau YouTube ikut speaker.
-4. Buka **Lampu** untuk gaya, warna, terang dan laras sync.
-5. Tekan ikon **Lirik** (kiri atas) untuk lirik yang bergerak ikut lagu. Tekan satu baris untuk lompat ke situ. Dalam Setlist, tekan baris yang tengah dinyanyikan untuk selaraskan dengan konsert.
+4. Buka tab **Lampu** untuk gaya, warna, terang dan laras sync.
+5. Tekan ikon **Lirik** (kanan atas) untuk lirik yang bergerak ikut lagu. Tekan satu baris untuk lompat ke situ. Dalam Setlist, tekan baris yang tengah dinyanyikan untuk selaraskan dengan konsert.
 
 Lirik tak dibundle dalam app. Bila skrin Lirik dibuka, app hantar tajuk dan artis lagu ke [lrclib.net](https://lrclib.net) dan simpan hasilnya dalam iPhone. Fail `.lrc` sendiri pun boleh diimport.
 

@@ -6,7 +6,7 @@ struct SetlistView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            BeatTransport()
+            BeatTransport().padding(.horizontal)
             ScrollViewReader { proxy in
                 List {
                     section("Main set", encore: false)
@@ -14,7 +14,6 @@ struct SetlistView: View {
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
-                .padding(.horizontal, -16)
                 .onChange(of: beats.position) { _, _ in
                     withAnimation { proxy.scrollTo(beats.slot?.id, anchor: .center) }
                 }
@@ -93,21 +92,26 @@ struct BeatTransport: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            VStack(spacing: 2) {
-                Text(beats.song?.title ?? "Setlist tak dapat dibaca").font(.headline).lineLimit(1)
-                Text(status).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-            if settings.usesSongLight, let light = beats.song?.light {
-                HStack(spacing: 6) {
-                    LightDots(light: light)
-                    Text("\(light.style.label) · \(light.sourceLabel)").font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                GlowOrb(size: 72)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(beats.song?.title ?? "Setlist tak dapat dibaca").font(.title3.bold()).lineLimit(1)
+                    Text(status).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    if settings.usesSongLight, let light = beats.song?.light {
+                        HStack(spacing: 6) {
+                            LightDots(light: light)
+                            Text("\(light.style.label) · \(light.sourceLabel)")
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
                 }
+                Spacer(minLength: 0)
             }
             HStack(spacing: 10) {
                 Button { beats.skip(-1) } label: {
                     Image(systemName: "backward.fill").padding(.vertical, 6)
                 }
-                .buttonStyle(.bordered)
+                .glassButton()
                 .disabled(beats.position == 0)
                 .accessibilityLabel("Lagu sebelum")
                 Button { beats.toggle() } label: {
@@ -115,12 +119,12 @@ struct BeatTransport: View {
                           systemImage: beats.isPlaying ? "stop.fill" : "play.fill")
                         .frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .glassButton(prominent: true)
                 .disabled(beats.song == nil)
                 Button { beats.skip(1) } label: {
                     Label("Next", systemImage: "forward.fill").padding(.vertical, 6)
                 }
-                .buttonStyle(.bordered)
+                .glassButton()
                 .disabled(beats.position >= beats.setlist.slots.count - 1)
             }
             TapPad { beats.tap() }
@@ -150,7 +154,8 @@ struct TapPad: View {
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity)
             .frame(height: 56)
-            .background(Color.white.opacity(pressed ? 0.25 : 0.1), in: RoundedRectangle(cornerRadius: 14))
+            .background(Color.white.opacity(pressed ? 0.25 : 0), in: RoundedRectangle(cornerRadius: 20))
+            .glassCard(cornerRadius: 20, interactive: true)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
